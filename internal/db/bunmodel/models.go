@@ -94,3 +94,16 @@ type ModelPricingBand struct {
 	CacheReadMicrodollarsPerMTok     int64     `bun:"cache_read_microdollars_per_mtok,notnull,default:0"`
 	UpdatedAt                        Timestamp `bun:"updated_at,type:TIMESTAMPTZ,notnull"`
 }
+
+// GenAIPricing stores the intact upstream GenAI Prices document and its
+// provenance as a singleton row.
+type GenAIPricing struct {
+	bun.BaseModel `bun:"table:genai_pricing"`
+
+	Singleton int16     `bun:"singleton,pk"`
+	Version   string    `bun:"version,notnull"`
+	SourceRef string    `bun:"source_ref,notnull,default:''"`
+	Source    string    `bun:"source,notnull"`
+	DataJSON  []byte    `bun:"data_json,type:BLOB,notnull"`
+	UpdatedAt Timestamp `bun:"updated_at,type:TIMESTAMPTZ,notnull"`
+}
