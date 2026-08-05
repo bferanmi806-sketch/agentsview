@@ -18,9 +18,9 @@ import (
 // SchemaVersion is the version of the DuckDB mirror schema created by
 // createSchema. The mirror schema is create-only: there are no in-place
 // migrations between versions. A version mismatch means the mirror file
-// must be rebuilt with 'agentsview duckdb push --full'. v11 adds the raw GenAI
-// pricing document while retaining v10's canonical Bun schema boundary.
-const SchemaVersion = 11
+// must be rebuilt with 'agentsview duckdb push --full'. v12 adds the canonical
+// Bun physical keys on top of v11's raw GenAI pricing document.
+const SchemaVersion = 12
 
 const schemaVersionMetadataKey = "agentsview_schema_version"
 
