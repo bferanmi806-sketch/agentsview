@@ -111,7 +111,6 @@ type pgUsageScanRow struct {
 	pricingTS                sql.NullTime
 	model                    string
 	tokenJSON                string
-	webSearchRequests        sql.NullInt64
 	inputTokens              int
 	outputTokens             int
 	cacheCreationInputTokens int
@@ -141,6 +140,7 @@ type pgDailyUsageScanRow struct {
 	pricingTS                sql.NullTime
 	model                    string
 	tokenJSON                string
+	webSearchRequests        sql.NullInt64
 	inputTokens              int
 	outputTokens             int
 	cacheCreationInputTokens int
