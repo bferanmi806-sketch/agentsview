@@ -20,9 +20,12 @@ import (
 // SchemaVersion is the version of the DuckDB mirror schema created by
 // createSchema. The mirror schema is create-only: there are no in-place
 // migrations between versions. A version mismatch means the mirror file
-// must be rebuilt with 'agentsview duckdb push --full'. v12 combines the raw
-// GenAI pricing document, canonical Bun physical keys, and an opaque mirror
-// generation token for coherent multi-query Quack reads.
+// must be rebuilt with 'agentsview duckdb push --full'. v10 adds the usage
+// accounting rebuild boundary and moves common table creation to the canonical
+// Bun registry on top of schema v9's session launch and prompt provenance
+// columns. v11 adds an opaque mirror generation token for coherent multi-query
+// Quack reads. v12 rebuilds pricing timestamps written before canonical
+// PostgreSQL-compatible microsecond normalization.
 const SchemaVersion = 12
 
 const schemaVersionMetadataKey = "agentsview_schema_version"
