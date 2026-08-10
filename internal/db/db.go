@@ -431,7 +431,10 @@ CREATE INDEX IF NOT EXISTS idx_provider_freshness_updated_at
 // (91: Posit Assistant inferred cache-write normalization. Existing
 // non-Anthropic auto-cached model rows need re-parsing so their persisted
 // uncached prompt remainder is priced as input rather than cache creation.)
-const dataVersion = 91
+// (92: Canonical message timestamps. Existing live sessions are re-parsed and
+// unsupported timestamps in orphaned and trashed sessions are blanked before
+// strict Bun reads or replication can observe them.)
+const dataVersion = 92
 
 const tokenCoverageRepairStatsKey = "token_coverage_repair_v1"
 
