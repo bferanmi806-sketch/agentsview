@@ -1044,8 +1044,13 @@ func TestCurrentDataVersionGrokMessageTimestamps(t *testing.T) {
 }
 
 func TestCurrentDataVersionPositAssistantCacheAccounting(t *testing.T) {
-	assert.Equal(t, 91, CurrentDataVersion(),
+	assert.GreaterOrEqual(t, CurrentDataVersion(), 91,
 		"Posit Assistant cache accounting requires a sequential backfill")
+}
+
+func TestCurrentDataVersionCanonicalTimestamps(t *testing.T) {
+	assert.Equal(t, 92, CurrentDataVersion(),
+		"canonical timestamp repair requires a sequential backfill")
 }
 
 func TestInsertMessages_PreservesToolResultEvents(t *testing.T) {
