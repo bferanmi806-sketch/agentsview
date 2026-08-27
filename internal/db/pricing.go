@@ -486,6 +486,31 @@ func (db *DB) CopyModelPricingFrom(sourcePath string) error {
 	defer func() { _ = tx.Rollback() }()
 
 	if _, err := tx.ExecContext(ctx, `
+		INSERT OR REPLACE INTO pricing_metadata (key, value, updated_at)
+		SELECT key, value, updated_at FROM old_db.pricing_metadata`,
+	); err != nil {
+		return fmt.Errorf("copying pricing metadata: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO pricing_metadata (key, value)
+		SELECT model_pattern, updated_at FROM old_db.model_pricing
+		WHERE model_pattern IN (
+			'_fallback_version',
+			'_litellm_last_attempt',
+			'_pricing_storage_version',
+			'_openrouter_models'
+		)
+		AND NOT EXISTS (
+			SELECT 1 FROM old_db.pricing_metadata AS metadata
+			WHERE metadata.key = old_db.model_pricing.model_pattern
+		)
+		ON CONFLICT(key) DO UPDATE SET
+			value = excluded.value,
+			updated_at = excluded.updated_at`,
+	); err != nil {
+		return fmt.Errorf("copying legacy pricing metadata: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `
 		INSERT OR REPLACE INTO model_pricing
 			(model_pattern, input_microdollars_per_mtok, output_microdollars_per_mtok,
 			 cache_creation_microdollars_per_mtok, cache_read_microdollars_per_mtok,
@@ -493,7 +518,13 @@ func (db *DB) CopyModelPricingFrom(sourcePath string) error {
 		SELECT model_pattern, input_microdollars_per_mtok, output_microdollars_per_mtok,
 			cache_creation_microdollars_per_mtok, cache_read_microdollars_per_mtok,
 			updated_at
-		FROM old_db.model_pricing`,
+		FROM old_db.model_pricing
+		WHERE model_pattern NOT IN (
+			'_fallback_version',
+			'_litellm_last_attempt',
+			'_pricing_storage_version',
+			'_openrouter_models'
+		)`,
 	); err != nil {
 		return fmt.Errorf("copying model pricing: %w", err)
 	}
@@ -507,7 +538,13 @@ func (db *DB) CopyModelPricingFrom(sourcePath string) error {
 			input_microdollars_per_mtok, output_microdollars_per_mtok,
 			cache_creation_microdollars_per_mtok,
 			cache_read_microdollars_per_mtok, updated_at
-		FROM old_db.model_pricing_bands`,
+		FROM old_db.model_pricing_bands
+		WHERE model_pattern NOT IN (
+			'_fallback_version',
+			'_litellm_last_attempt',
+			'_pricing_storage_version',
+			'_openrouter_models'
+		)`,
 	); err != nil {
 		return fmt.Errorf("copying model pricing bands: %w", err)
 	}
@@ -526,12 +563,6 @@ func (db *DB) CopyModelPricingFrom(sourcePath string) error {
 			FROM old_db.genai_pricing`); err != nil {
 			return fmt.Errorf("copying GenAI pricing document: %w", err)
 		}
-	}
-	if _, err := tx.ExecContext(ctx, `
-		INSERT OR REPLACE INTO pricing_metadata (key, value, updated_at)
-		SELECT key, value, updated_at FROM old_db.pricing_metadata`,
-	); err != nil {
-		return fmt.Errorf("copying pricing metadata: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("committing model pricing copy: %w", err)
